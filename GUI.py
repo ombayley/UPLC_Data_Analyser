@@ -120,7 +120,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
         bkg_file_label = ctk.CTkLabel(master=bottom_frame, text="Background Sample:", anchor="w")
         bkg_file_label.pack(side='left', pady=1, padx=10)
-        bkg_file = ctk.CTkLabel(master=bottom_frame, text="-Automactic-")
+        bkg_file = ctk.CTkLabel(master=bottom_frame, text="<Automactic>")
         bkg_file.pack(side='left', pady=1, padx=10)
 
     def _add_load_button_to_files_frame(self, file_tab):
