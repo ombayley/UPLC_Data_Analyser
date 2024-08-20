@@ -7,6 +7,8 @@ Description: *Brief script description*.
 import logging
 import os
 import json
+import time
+
 import pandas as pd
 from ct_components.mocca2.math import cosine_similarity
 from matplotlib import pyplot as plt
@@ -58,12 +60,11 @@ class Analyser:
         Central run method.
         """
         self.update_analysis_sett()
-        bkg_filepath = self.get_bkg_filepath(sample_filepath)
-        smpl_chromatogram = Chromatogram(sample=sample_filepath, blank=bkg_filepath, name='sample')
+        smpl_chromatogram = self.get_chrom(sample_filepath)
         smpl_chromatogram = self.process_chrom(smpl_chromatogram)
-
         return smpl_chromatogram
 
+        # --- [Unused] Guide template for retrieving chrom info ---
         # components = smpl_chromatogram.all_components()
         # for component in components:
         #     elut_time_index = component.elution_time
@@ -71,8 +72,6 @@ class Analyser:
         #     integral = component.integral
         #     id = component.compound_id
         #     spectrum = component.spectrum
-        #
-        # ax = smpl_chromatogram.plot(color="white")
 
     def process_chrom(self, chrom):
         """
@@ -118,6 +117,10 @@ class Analyser:
 
     # -----Analysis Methods END-----
     # -----Basic Task Methods START-----
+    def get_chrom(self, sample_filepath):
+        bkg_filepath = self.get_bkg_filepath(sample_filepath)
+        smpl_chromatogram = Chromatogram(sample=sample_filepath, blank=bkg_filepath, name='sample')
+        return smpl_chromatogram
 
     def get_data_filepath_list(self, smpl_name, dirpath) -> list:
         """
@@ -174,7 +177,6 @@ class Analyser:
 
 if __name__ == "__main__":
     filepath = r"C:\Users\obayley\Platform_Data\Dummy_results_dir\RoboChem Sample292024-06-07 07-42-09+02-00.dx"
-    # filepath = r"C:\Users\obayley\Documents\Project_Notes\SuFEX\Early_Results\Merve - NN_10_02.dx"
     analyser = Analyser()
-    res = analyser.run_analysis(filepath)
+    # res = analyser.run_analysis(filepath)
 

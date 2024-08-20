@@ -44,7 +44,7 @@ class Chromatogram(Data2D):
         sample: Data2D | str,
         blank: Data2D | str | None = None,
         name: str | None = None,
-        interpolate_blank=False,
+        interpolate_blank=True,
     ):
         """
         Creates chromatogram from the given sample. Substracts blank if provided.

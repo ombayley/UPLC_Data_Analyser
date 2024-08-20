@@ -6,6 +6,7 @@ Code by: O.Bayley
 Efficiently read time, wavelength, and absorbance data from Agilent OpenLab CDS .dx data files.
 """
 import io
+import pandas as pd
 import time
 import zipfile
 import struct
@@ -168,12 +169,22 @@ def read_string(f, offset, gap=2):
 
 
 if __name__ == '__main__':
-    path = r"C:\Users\obayley\Platform_Data\Dummy_results_dir\Internal Standard-04.dx"
+    smpl_path = r"C:\Users\obayley\Documents\UPLCMS_Data\FGT_Sequence_31-7-24-remaing_compounds.rslt\RoboChem_Sample_003.dx"
+    bkg_path = r"C:\Users\obayley\Documents\UPLCMS_Data\FGT_Sequence_31-7-24-remaing_compounds.rslt\Gradient_01.dx"
     start_time = time.time()
-    result = parse_openlabcds(path)
+    sample_data = parse_openlabcds(smpl_path)
+    bkg_data = parse_openlabcds(bkg_path)
+    print(f"sample data length: {len(sample_data.data)}")
+    print(f"background data length: {len(bkg_data.data)}")
+    sample_data.data -= bkg_data.data
+
+    df = pd.DataFrame(data=sample_data.data, index=sample_data.wavelength, columns=sample_data.time)
+    print(df)
+    df.to_csv('output.csv', index=True)
+
     tot_time = round(time.time() - start_time, 3)
     print(f"Time taken: {tot_time} seconds")
-    if result is not None:
-        print(result.time)
-        print(result.wavelength)
-        print(result.data)
+    # if result is not None:
+    #     print(result.time)
+    #     print(result.wavelength)
+    #     print(result.data)
