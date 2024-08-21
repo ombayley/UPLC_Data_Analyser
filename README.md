@@ -25,7 +25,7 @@ The ``UPLCDataAnalyser`` package can be cloned via command line using the comman
 Or alternatively it can be cloned via GitHub desktop (https://docs.github.com/en/desktop)
 
 ### Setting up the Environment
-To avoid problems other installed Python packages, the Conda environment manager is used.
+To avoid problems with other installed Python packages, the Conda environment manager is used.
 The Conda environment can be built from the UPLCDataAnalyser_env.yml file using:
 
     conda env create -f UPLCDataAnalyser_env.yml

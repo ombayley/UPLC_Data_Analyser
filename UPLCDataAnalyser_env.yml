@@ -492,4 +492,6 @@ dependencies:
   - zope.interface=5.4.0=py311h2bbff1b_0
   - zstandard=0.19.0=py311h2bbff1b_0
   - zstd=1.5.5=hd43e919_0
+  - pip:
+    - customtkinter
 prefix: C:\ProgramData\anaconda3
