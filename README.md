@@ -60,6 +60,7 @@ file to contain the string ' *gradient* ' (case-insensitive). This can also be c
 No data will be displayed in the table until the chromatogram is processed.
 To process the data, switch to the **Settings** tab. The default settings loaded from the .json file should be a good starting point for analysis but altering the Min wavelength, Max Wavelength, Min Peak Picking Time, Max Peak Picking Time and Min Prominence can be very beneficial.
 After saving any changes (*Save* button) the spectra can be processed using the *Process Data* button:
+
 <img src="utils/Processed_Data.png" alt="Processed_Data" width="500"/>
 
 *The peak integrals can be copied directly from the data table but no save function has yet been implemented*

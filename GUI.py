@@ -42,6 +42,8 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
     def _setup_gui(self):
         """Sets up the main GUI components."""
+        self.appearance_mode = "dark"
+        self.plot_label_colour, self.plot_facecolour = self.set_plot_colours()
         self._setup_root_application_window()
         self._add_dir_search_bar_to_root()
         self.sett_frame, self.file_frame = self._add_sett_and_files_to_root()
@@ -56,9 +58,21 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         # self.chrom = self.get_chrom_data()
         # self._setup_data_table(df=self.get_chrom_df())
 
+    def set_plot_colours(self):
+        """Sets the plot colours based on the light or dark mode setting"""
+        if self.appearance_mode == "light":
+            label_colour = "black"
+            facecolor = '#ffffff'
+        else:
+            label_colour = "white"
+            facecolor = '#2e2e2e'
+
+        return label_colour, facecolor
+
+
     def _setup_root_application_window(self):
         """Configures the main window settings."""
-        ctk.set_appearance_mode("dark")
+        ctk.set_appearance_mode(self.appearance_mode)
         ctk.set_default_color_theme("blue")
         self.title("Chromatogram Analyzer")
         self.geometry("1100x700")
@@ -210,7 +224,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         analyser.update_analysis_sett()
         processed_chrom = copy.deepcopy(self.chrom)
         processed_chrom = analyser.process_chrom(processed_chrom)
-        ax = processed_chrom.plot(color="white")
+        ax = processed_chrom.plot(color=self.plot_label_colour)
         fig = ax.get_figure()
         self.plot_data(fig, ax)
 
@@ -418,19 +432,19 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         self.toolbar.update()
         self.toolbar.pack(side="bottom")
 
-    @staticmethod
-    def _customize_plot(ax, fig, title):
+    def _customize_plot(self, ax, fig, title):
         """Customizes the plot appearance."""
-        ax.set_title(title, color="white", fontsize=18)
-        ax.set_xlabel("Elution Time (min)", color="white", fontsize=16)
-        ax.set_ylabel("Absorbance", color="white", fontsize=16)
-        ax.tick_params(axis='x', colors='white')
-        ax.tick_params(axis='y', colors='white')
 
-        fig.patch.set_facecolor('#2e2e2e')
-        ax.set_facecolor('#2e2e2e')
+        ax.set_title(title, color=self.plot_label_colour, fontsize=18)
+        ax.set_xlabel("Elution Time (min)", color=self.plot_label_colour, fontsize=16)
+        ax.set_ylabel("Absorbance", color=self.plot_label_colour, fontsize=16)
+        ax.tick_params(axis='x', colors=self.plot_label_colour)
+        ax.tick_params(axis='y', colors=self.plot_label_colour)
+
+        fig.patch.set_facecolor(self.plot_facecolour)
+        ax.set_facecolor(self.plot_facecolour)
         for spine in ax.spines.values():
-            spine.set_edgecolor('white')
+            spine.set_edgecolor(self.plot_label_colour)
         sns.despine()
 
     def browse_file(self):
