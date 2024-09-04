@@ -1,0 +1,7 @@
+1. Update the file browsing to show selected dir
+2. Have errors stream to the GUI so the user knows the settings weren't updated
+3. Check all settings for int/float type issues (cases where some ints should be floats)
+4. Double check imports in env.yml file (takes a long time and may be installing unnecessary packages)
+5. Find a way to get dark mode for matplot lib toolbar
+6. Implement manual viewing time
+7. Have spectra open in new tabs so that they arent reloaded eveytime

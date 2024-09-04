@@ -28,7 +28,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.settings_file_path = os.path.join(os.path.dirname(__file__), 'settings_files', 'analysis_settings.json')
+        self.settings_file_path = os.path.join(os.path.dirname(__file__), 'settings_files', 'analysis_settings.json') # "ghhhhh"
         self.analysis_settings = self.load_settings()
 
         self.active_file = None
@@ -220,6 +220,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         process_button.pack(side='right', pady=1, padx=10)
 
     def process_chrom_data(self):
+        self.save_settings()
         analyser = Analyser()
         analyser.update_analysis_sett()
         processed_chrom = copy.deepcopy(self.chrom)
