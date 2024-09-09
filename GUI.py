@@ -33,6 +33,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
         self.active_file = None
         self.selected_sample = None
+        self.filtered_file_list = []
         self.search_path = ""
         self.sett_entries = {}
         self.file_types = self.analysis_settings['file_tags']['data_file_type']
@@ -103,6 +104,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         self._add_filter_to_files_frame(file_tab)
         self._add_file_selection_names_to_files_frame(file_tab)
         self._add_load_button_to_files_frame(file_tab)
+        self._add_batch_process_button_to_files_frame(file_tab)
         file_frame = self._add_scroll_list(file_tab)
         sett_frame = self._add_scroll_list(sett_tab)
         self._add_settings_buttons_to_sett_frame(sett_frame)
@@ -110,15 +112,15 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
         return sett_frame, file_frame
 
-    @staticmethod
-    def _add_filter_to_files_frame(file_tab):
+    def _add_filter_to_files_frame(self, file_tab):
         """Adds a file search filter."""
         filter_frame = ctk.CTkFrame(file_tab)
         filter_frame.pack(side='top')
         file_filter_label = ctk.CTkLabel(filter_frame, text="Filter File Names:")
         file_filter_label.pack(side='left', pady=5, padx=10)
-        file_filter_entry = ctk.CTkEntry(filter_frame)
-        file_filter_entry.pack(side='left', pady=5, padx=10)
+        self._file_filter_entry = ctk.CTkEntry(filter_frame)
+        self._file_filter_entry.bind("<Return>", self._update_file_filter)
+        self._file_filter_entry.pack(side='left', pady=5, padx=10)
 
     def _add_file_selection_names_to_files_frame(self, file_tab):
         """Adds display of the current file and background."""
@@ -134,8 +136,8 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
         bkg_file_label = ctk.CTkLabel(master=bottom_frame, text="Background Sample:", anchor="w")
         bkg_file_label.pack(side='left', pady=1, padx=10)
-        bkg_file = ctk.CTkLabel(master=bottom_frame, text="<Automactic>")
-        bkg_file.pack(side='left', pady=1, padx=10)
+        self._bkg_file = ctk.CTkLabel(master=bottom_frame, text="<Automatic>")
+        self._bkg_file.pack(side='left', pady=1, padx=10)
 
     def _add_load_button_to_files_frame(self, file_tab):
         """Adds button to load the chromatogra,"""
@@ -143,7 +145,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             master=file_tab,
             text="Load Chromatogram",
             height=20,
-            command=lambda: self.load_chromatogram()
+            command=self.load_chromatogram
         )
         file_button.pack(side='top', pady=1, padx=1)
         spacer_frame = ctk.CTkFrame(file_tab, height=15)
@@ -152,12 +154,70 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
     def load_chromatogram(self):
         """Loads the chromatogram from the selected file"""
         if not self.active_file:
-            return
+            print("Cannot load chromatogram, no file selected!")
         path = os.path.join(self.search_path, self.active_file)
         self.chrom = self.get_chrom_data(path)
         ax = self.chrom.plot(color="white")
         fig = ax.get_figure()
         self.plot_data(fig, ax)
+
+    def _add_batch_process_button_to_files_frame(self, file_tab):
+        """Adds button to batch-process all files"""
+        file_button = ctk.CTkButton(
+            master=file_tab,
+            text="Process All",
+            height=20,
+            command=self.batch_process
+        )
+        file_button.pack(side='top', pady=1, padx=1)
+        spacer_frame = ctk.CTkFrame(file_tab, height=15)
+        spacer_frame.pack(side='top')
+
+    def batch_process(self):
+        """Process all files in the active directory (using the filter)."""
+
+        # find specific settings and optional calibration curve for files.
+        settings_path = os.path.join(self.search_path, "analysis_settings.json")
+        if os.path.isfile(settings_path):
+            print("Found file-specific settings: " + settings_path)
+            self.settings_file_path = settings_path
+            self.analysis_settings = self.load_settings()
+        if "calibration_settings" not in self.analysis_settings.keys():
+            self.analysis_settings["calibration_settings"] = {}
+
+        # process each individual file
+        all_peaks = pd.DataFrame()
+        for file in self.filtered_file_list:
+            chrom = self.get_chrom_data(file)
+            analyser = Analyser()
+            processed_chrom = analyser.process_chrom(chrom)
+            peaks = self.get_chrom_df(processed_chrom)
+
+            # Add file column, since data comes from multiple files.
+            peaks.insert(0, "File", os.path.basename(file))
+            # Add compound conc. and id based on calibration curve
+            peaks["Compound"] = ""
+            peaks["Concentration"] = 0.0
+            for name, calibration in self.analysis_settings["calibration_settings"].items():
+                peaks["delta_t"] = abs(peaks["Elution Time"] - calibration["Elution Time"])
+                # take best matching r.t. and check if it is close enough.
+                # (very rough approach)
+                best_match_id = peaks["delta_t"].idxmin()
+                if peaks.loc[best_match_id, "delta_t"] <= calibration["max_delta_t"]:
+                    peaks.loc[best_match_id, "Compound"] = name
+                    peaks.loc[best_match_id, "Concentration"] = (peaks.loc[best_match_id, "Integral"] - calibration["linreg_0"]) / calibration["linreg_1"]
+            peaks.drop("delta_t", axis=1, inplace=True)
+            all_peaks = pd.concat([all_peaks, peaks])
+
+        # save results
+        if not all_peaks.empty:
+            out_file = os.path.join(self.search_path, "compounds.csv")
+            all_peaks.to_csv(out_file)
+            print(f"Saved results in '{out_file}'.")
+
+        # show results
+        self._setup_data_table(all_peaks)
+
 
     @staticmethod
     def _add_scroll_list(master):
@@ -166,12 +226,20 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         scrollable_list_frame.pack(side='top', fill='both', expand=True)
         return scrollable_list_frame
 
+    def _update_file_filter(self, event):
+        """Called by file filter entry when enter is pressed."""
+        self._update_file_list_in_files_frame()
+
     def _update_file_list_in_files_frame(self):
         """Updates the list of files in the specified directory."""
         if os.path.exists(self.search_path):
             self.clear_frame(self.file_frame)
-            for file in next(os.walk(self.search_path))[2]:
+            self.filtered_file_list = []
+            filter = self._file_filter_entry.get()
+            for file in os.listdir(self.search_path):
                 if file.endswith(self.file_types):
+                    if filter and filter not in file:
+                        continue
                     self._add_file_selct_in_files_frame(file)
 
     def _add_file_selct_in_files_frame(self, file):
@@ -187,6 +255,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             anchor="w"
         )
         file_button.pack(anchor='w', pady=1, padx=1)
+        self.filtered_file_list.append(os.path.join(self.search_path, file))
 
     def set_active_file(self, file):
         """Sets the active file for analysis."""
@@ -383,8 +452,8 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         components = chrom.all_components()
         data = [
             {
-                'Elution Time': round(chrom.time[component.elution_time], 2),
-                'Integral': round(component.integral, 0)
+                'Elution Time': round(chrom.time[component.elution_time], 3),
+                'Integral': round(component.integral, 2)
             }
             for component in components
         ]
@@ -436,9 +505,9 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
     def _customize_plot(self, ax, fig, title):
         """Customizes the plot appearance."""
 
-        ax.set_title(title, color=self.plot_label_colour, fontsize=18)
-        ax.set_xlabel("Elution Time (min)", color=self.plot_label_colour, fontsize=16)
-        ax.set_ylabel("Absorbance", color=self.plot_label_colour, fontsize=16)
+        ax.set_title(title, color=self.plot_label_colour, fontsize=11)
+        ax.set_xlabel("Elution Time (min)", color=self.plot_label_colour, fontsize=11)
+        ax.set_ylabel("Absorbance", color=self.plot_label_colour, fontsize=11)
         ax.tick_params(axis='x', colors=self.plot_label_colour)
         ax.tick_params(axis='y', colors=self.plot_label_colour)
 
