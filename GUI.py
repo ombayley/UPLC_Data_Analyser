@@ -304,7 +304,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
                 "baseline_smoothness": float(self.sett_entries["baseline_smoothness"].get()),
                 "baseline_smooth_filter": self.sett_entries["baseline_smooth_filter"].get() == 'True',
                 "min_rel_prominence": float(self.sett_entries["min_rel_prominence"].get()),
-                "min_prominence": int(self.sett_entries["min_prominence"].get()),
+                "min_prominence": float(self.sett_entries["min_prominence"].get()),
                 "border_max_peak_cutoff": float(self.sett_entries["border_max_peak_cutoff"].get()),
                 "split_threshold": float(self.sett_entries["split_threshold"].get()),
                 "explained_threshold": float(self.sett_entries["explained_threshold"].get()),
