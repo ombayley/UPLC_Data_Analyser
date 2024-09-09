@@ -39,12 +39,13 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         self.file_types = self.analysis_settings['file_tags']['data_file_type']
         self.chrom = None
 
+        self.appearance_mode = "dark"
+        self.set_plot_colours()
         self._setup_gui()
 
     def _setup_gui(self):
         """Sets up the main GUI components."""
-        self.appearance_mode = "dark"
-        self.plot_label_colour, self.plot_facecolour = self.set_plot_colours()
+        self.minsize(1300, 700)
         self._setup_root_application_window()
         self._add_dir_search_bar_to_root()
         self.sett_frame, self.file_frame = self._add_sett_and_files_to_root()
@@ -62,14 +63,11 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
     def set_plot_colours(self):
         """Sets the plot colours based on the light or dark mode setting"""
         if self.appearance_mode == "light":
-            label_colour = "black"
-            facecolor = '#ffffff'
+            self.plot_label_colour = "black"
+            self.plot_facecolour = '#ffffff'
         else:
-            label_colour = "white"
-            facecolor = '#2e2e2e'
-
-        return label_colour, facecolor
-
+            self.plot_label_colour = "white"
+            self.plot_facecolour = '#2e2e2e'
 
     def _setup_root_application_window(self):
         """Configures the main window settings."""
@@ -175,7 +173,6 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
     def batch_process(self):
         """Process all files in the active directory (using the filter)."""
-
         # find specific settings and optional calibration curve for files.
         settings_path = os.path.join(self.search_path, "analysis_settings.json")
         if os.path.isfile(settings_path):
@@ -185,16 +182,22 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         if "calibration_settings" not in self.analysis_settings.keys():
             self.analysis_settings["calibration_settings"] = {}
 
+        # Set light mode for exporting plots
+        old_appearance_mode = self.appearance_mode
+        self.appearance_mode = "light"
+        self.set_plot_colours()
+
         # process each individual file
         all_peaks = pd.DataFrame()
         for file in self.filtered_file_list:
+            chrom_name = os.path.basename(file).split('.')[0]
             chrom = self.get_chrom_data(file)
             analyser = Analyser()
             processed_chrom = analyser.process_chrom(chrom)
             peaks = self.get_chrom_df(processed_chrom)
 
             # Add file column, since data comes from multiple files.
-            peaks.insert(0, "File", os.path.basename(file))
+            peaks.insert(0, "File", chrom_name)
             # Add compound conc. and id based on calibration curve
             peaks["Compound"] = ""
             peaks["Concentration"] = 0.0
@@ -209,15 +212,24 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             peaks.drop("delta_t", axis=1, inplace=True)
             all_peaks = pd.concat([all_peaks, peaks])
 
+            ax = processed_chrom.plot(color="black")
+            fig = ax.get_figure()
+            self._customize_plot(ax, fig, chrom_name)
+            figname = chrom_name + ".png"
+            fig.savefig(os.path.join(self.search_path, figname), dpi=600, bbox_inches="tight")
+
         # save results
         if not all_peaks.empty:
             out_file = os.path.join(self.search_path, "compounds.csv")
             all_peaks.to_csv(out_file)
             print(f"Saved results in '{out_file}'.")
 
+        # Restore dark/light mode
+        self.appearance_mode = old_appearance_mode
+        self.set_plot_colours()
+
         # show results
         self._setup_data_table(all_peaks)
-
 
     @staticmethod
     def _add_scroll_list(master):
@@ -506,8 +518,8 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         """Customizes the plot appearance."""
 
         ax.set_title(title, color=self.plot_label_colour, fontsize=11)
-        ax.set_xlabel("Elution Time (min)", color=self.plot_label_colour, fontsize=11)
-        ax.set_ylabel("Absorbance", color=self.plot_label_colour, fontsize=11)
+        ax.set_xlabel("Elution Time (min)", color=self.plot_label_colour, fontsize=9)
+        ax.set_ylabel("Absorbance", color=self.plot_label_colour, fontsize=9)
         ax.tick_params(axis='x', colors=self.plot_label_colour)
         ax.tick_params(axis='y', colors=self.plot_label_colour)
 
@@ -516,6 +528,8 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         for spine in ax.spines.values():
             spine.set_edgecolor(self.plot_label_colour)
         sns.despine()
+
+        fig.subplots_adjust(left=0.06, right=0.98, top=0.95, bottom=0.09)
 
     def browse_file(self):
         """Opens a file dialog to browse for a directory."""

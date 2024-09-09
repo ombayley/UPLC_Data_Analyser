@@ -516,6 +516,10 @@ class Chromatogram(Data2D):
         zero_line: bool = False,
     ) -> matplotlib.axes.Axes:
         ax = super().plot(ax=ax, color=color, label=label, zero_line=zero_line)
+        ax.tick_params(axis='both', width=0.5, labelsize=9)
+        ax.spines['bottom'].set_linewidth(0.5)
+        ax.spines['left'].set_linewidth(0.5)
+        ax.margins(x=0)
 
         if not plot_peaks:
             return ax
@@ -547,6 +551,7 @@ class Chromatogram(Data2D):
                         intensity,
                         color=colors[idx % len(colors)],
                         linestyle="-",
+                        linewidth=0.5,
                     )
                     ax.fill_between(
                         time,
