@@ -28,12 +28,12 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.settings_file_path = os.path.join(os.path.dirname(__file__), 'settings_files', 'analysis_settings.json') # "ghhhhh"
+        self.settings_file_path = os.path.join(os.path.dirname(__file__), 'settings_files', 'analysis_settings.json')
         self.analysis_settings = self.load_settings()
 
         self.active_file = None
         self.selected_sample = None
-        self.search_path = r"C:\Users\obayley\Documents\UPLCMS_Data\FGT_Sequence_30-7-24.rslt"
+        self.search_path = ""
         self.sett_entries = {}
         self.file_types = self.analysis_settings['file_tags']['data_file_type']
         self.chrom = None
@@ -85,8 +85,8 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         file_label = ctk.CTkLabel(dir_search_frame, text="UPLC Data Dir:")
         file_label.pack(side='left', pady=5, padx=10)
 
-        file_entry = ctk.CTkLabel(dir_search_frame, width=300, text=self.search_path)
-        file_entry.pack(side='left', pady=5, padx=10)
+        self._file_entry = ctk.CTkLabel(dir_search_frame, width=300, text=self.search_path)
+        self._file_entry.pack(side='left', pady=5, padx=10)
 
         browse_button = ctk.CTkButton(dir_search_frame, width=75, text="Browse", command=self.browse_file)
         browse_button.pack(side='left', pady=5, padx=10)
@@ -453,6 +453,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         dir_path = filedialog.askdirectory()
         if dir_path:
             self.search_path = dir_path
+            self._file_entry.configure(text=dir_path)
             self._update_file_list_in_files_frame()
 
 
