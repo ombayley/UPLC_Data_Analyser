@@ -201,6 +201,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             # Add compound conc. and id based on calibration curve
             peaks["Compound"] = ""
             peaks["Concentration"] = 0.0
+            peaks["delta_t"] = 0.0
             for name, calibration in self.analysis_settings["calibration_settings"].items():
                 peaks["delta_t"] = abs(peaks["Elution Time"] - calibration["Elution Time"])
                 # take best matching r.t. and check if it is close enough.
