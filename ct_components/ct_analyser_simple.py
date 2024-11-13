@@ -8,6 +8,8 @@ import logging
 import os
 import json
 import time
+from typing import Any, Dict, List, Optional
+
 
 import pandas as pd
 from ct_components.mocca2.math import cosine_similarity
@@ -119,7 +121,10 @@ class Analyser:
     # -----Basic Task Methods START-----
     def get_chrom(self, sample_filepath):
         bkg_filepath = self.get_bkg_filepath(sample_filepath)
-        smpl_chromatogram = Chromatogram(sample=sample_filepath, blank=bkg_filepath, name='sample')
+        if bkg_filepath:
+            smpl_chromatogram = Chromatogram(sample=sample_filepath, blank=bkg_filepath, name='sample')
+        else:
+            smpl_chromatogram = Chromatogram(sample=sample_filepath, name='sample')
         return smpl_chromatogram
 
     def get_data_filepath_list(self, smpl_name, dirpath) -> list:
@@ -138,7 +143,7 @@ class Analyser:
 
         return sample_files_list
 
-    def get_bkg_filepath(self, filepath) -> str:
+    def get_bkg_filepath(self, filepath) -> Optional[str]:
         """
         Finds the file path to the background file reccorded closest in time to the sample of intrest
         """
@@ -154,6 +159,11 @@ class Analyser:
 
         ctime_sample = os.path.getctime(filepath)
         bkg_files_list = [file for file in data_files if bkg_tag in file.replace(" ", "_").lower()]
+
+        if not bkg_files_list:
+            print("No Background identified")
+            return None
+
         closest_bkg = min(bkg_files_list, key=lambda file: abs(ctime_sample - os.path.getctime(file)))
 
         return closest_bkg
