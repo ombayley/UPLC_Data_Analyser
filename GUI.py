@@ -361,7 +361,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
     def _setup_info_frame(self):
         """Creates the info frame for displaying data information."""
-        info_frame = ctk.CTkScrollableFrame(self, orientation="horizontal", height=85, corner_radius=5)
+        info_frame = ctk.CTkScrollableFrame(self, orientation="horizontal", height=120, corner_radius=5)
         info_frame.pack(side='bottom', padx=10, ipady=5, ipadx=5, fill='x')
         return info_frame
 
@@ -399,16 +399,18 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
         self.current_df = df  # Store the current DataFrame
 
-        df_table = CTkTable(master=self.info_frame, dataframe=df)
-        df_table.pack(anchor='w', fill='both', expand=True, padx=10, pady=10)
-
         # Add the "Save as CSV" button
         save_button = ctk.CTkButton(
             master=self.info_frame,
             text="Save as CSV",
             command=self.save_dataframe
         )
-        save_button.pack(anchor='e', padx=10, pady=5)
+        save_button.pack(anchor='w', padx=2, pady=2)
+
+        df_table = CTkTable(master=self.info_frame, dataframe=df)
+        df_table.pack(anchor='w', fill='both', expand=True, padx=10, pady=10)
+
+
 
     def save_dataframe(self):
         """Saves the current DataFrame to a CSV file."""
@@ -419,7 +421,8 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             )
             if file_path:
                 try:
-                    self.current_df.to_csv(file_path, index=False)
+                    df = self.current_df.T
+                    df.to_csv(file_path, index=False)
                     messagebox.showinfo("Save Successful", f"DataFrame saved to {file_path}")
                 except Exception as e:
                     messagebox.showerror("Save Failed", f"An error occurred: {e}")
