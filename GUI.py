@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import tkinter as tk
 import customtkinter as ctk
 
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from ct_components.ct_analyser_simple import Analyser
 
@@ -37,6 +37,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         self.sett_entries = {}
         self.file_types = self.analysis_settings['file_tags']['data_file_type']
         self.chrom = None
+        self.current_df = None
 
         self._setup_gui()
 
@@ -396,8 +397,34 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         if df is None:
             df = pd.DataFrame([{'Elution Time': 0, 'Integral': 0}])
 
+        self.current_df = df  # Store the current DataFrame
+
         df_table = CTkTable(master=self.info_frame, dataframe=df)
         df_table.pack(anchor='w', fill='both', expand=True, padx=10, pady=10)
+
+        # Add the "Save as CSV" button
+        save_button = ctk.CTkButton(
+            master=self.info_frame,
+            text="Save as CSV",
+            command=self.save_dataframe
+        )
+        save_button.pack(anchor='e', padx=10, pady=5)
+
+    def save_dataframe(self):
+        """Saves the current DataFrame to a CSV file."""
+        if hasattr(self, 'current_df') and self.current_df is not None:
+            file_path = filedialog.asksaveasfilename(
+                defaultextension=".csv",
+                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+            )
+            if file_path:
+                try:
+                    self.current_df.to_csv(file_path, index=False)
+                    messagebox.showinfo("Save Successful", f"DataFrame saved to {file_path}")
+                except Exception as e:
+                    messagebox.showerror("Save Failed", f"An error occurred: {e}")
+        else:
+            messagebox.showwarning("No Data", "There is no DataFrame to save.")
 
     def get_default_chrom(self):
         df = pd.read_csv(r"C:\Users\obayley\Documents\GitHub_Repositries\UPLC_Data_Analyser\DummySpectra.csv")
