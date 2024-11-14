@@ -276,7 +276,7 @@ class Data2D:
         if zero_line:
             ax.axhline(0, color="k", lw=0.5, alpha=0.5)
 
-        ax.plot(self.time, self.contract(), "-", color=color, label=label)
+        ax.plot(self.time, self.contract(), "-", color=color, label=label, linewidth=0.5)
         ax.set_xlabel("Time [min]")
         ax.set_ylabel("Absorbance [mAU]")
 
