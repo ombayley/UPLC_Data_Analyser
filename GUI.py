@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import tkinter as tk
 import customtkinter as ctk
 
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from ct_components.ct_analyser_simple import Analyser
 
@@ -38,6 +38,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         self.sett_entries = {}
         self.file_types = self.analysis_settings['file_tags']['data_file_type']
         self.chrom = None
+        self.current_df = None
 
         self.appearance_mode = "dark"
         self.set_plot_colours()
@@ -442,7 +443,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
 
     def _setup_info_frame(self):
         """Creates the info frame for displaying data information."""
-        info_frame = ctk.CTkScrollableFrame(self, orientation="horizontal", height=85, corner_radius=5)
+        info_frame = ctk.CTkScrollableFrame(self, orientation="horizontal", height=120, corner_radius=5)
         info_frame.pack(side='bottom', padx=10, ipady=5, ipadx=5, fill='x')
         return info_frame
 
@@ -478,8 +479,37 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         if df is None:
             df = pd.DataFrame([{'Elution Time': 0, 'Integral': 0}])
 
+        self.current_df = df  # Store the current DataFrame
+
+        # Add the "Save as CSV" button
+        save_button = ctk.CTkButton(
+            master=self.info_frame,
+            text="Save as CSV",
+            command=self.save_dataframe
+        )
+        save_button.pack(anchor='w', padx=2, pady=2)
+
         df_table = CTkTable(master=self.info_frame, dataframe=df)
         df_table.pack(anchor='w', fill='both', expand=True, padx=10, pady=10)
+
+
+
+    def save_dataframe(self):
+        """Saves the current DataFrame to a CSV file."""
+        if hasattr(self, 'current_df') and self.current_df is not None:
+            file_path = filedialog.asksaveasfilename(
+                defaultextension=".csv",
+                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+            )
+            if file_path:
+                try:
+                    df = self.current_df.T
+                    df.to_csv(file_path, index=False)
+                    messagebox.showinfo("Save Successful", f"DataFrame saved to {file_path}")
+                except Exception as e:
+                    messagebox.showerror("Save Failed", f"An error occurred: {e}")
+        else:
+            messagebox.showwarning("No Data", "There is no DataFrame to save.")
 
     def get_default_chrom(self):
         df = pd.read_csv(r"C:\Users\obayley\Documents\GitHub_Repositries\UPLC_Data_Analyser\DummySpectra.csv")

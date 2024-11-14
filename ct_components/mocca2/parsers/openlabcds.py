@@ -58,6 +58,14 @@ def merge_times(times, data):
     # Find unique times and the indices of their first occurrence
     unique_times, index = np.unique(times, return_index=True)
 
+    # Ensure data dimensions match by trimming to the minimum length
+    min_len = min(len(times), data.shape[1])
+    times = times[:min_len]
+    data = data[:, :min_len]
+
+    # Recalculate unique times and mask after trimming, if necessary
+    unique_times, index = np.unique(times, return_index=True)
+
     # Initialize new absorbance array
     new_absorbance = np.zeros((data.shape[0], len(unique_times)))
 
