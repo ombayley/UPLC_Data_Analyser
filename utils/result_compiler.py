@@ -10,7 +10,6 @@ df to assign compound IDs based on retention time. To filter the calibration dat
 by the run procedure can also be used to limit the allowed compound identification.
 
 """
-import random
 import logging
 import os
 import json
@@ -43,10 +42,10 @@ class BatchProcessor:
     def main_process(self):
         """Main procedure for running the batch processing and compound assignment"""
         # Set paths
-        results_dirpath: str = ""
-        runlog_file_path: str = ""
-        calibration_csv_file_path: str = ""
-        save_path: str = ""
+        results_dirpath: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\FGT_12_11_2024.rslt"
+        runlog_file_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\RunLog_16-43-48_12-11-2024.json"
+        calibration_csv_file_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\FGT_calibration.csv"
+        save_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT"
         save_path: str = os.path.join(save_path, "run_summary.csv")
 
         # Update all the necessary clas vars
@@ -308,8 +307,11 @@ class BatchProcessor:
         """
         all_peaks = pd.DataFrame()
         for chrom in self.processed_chrom_list:
-            assigned_df = self.assign_single_chrom_data(chrom)
-            pd.concat([all_peaks, assigned_df])
+            try:
+                assigned_df = self.assign_single_chrom_data(chrom)
+                all_peaks = pd.concat([all_peaks, assigned_df])
+            except Exception as e:
+                self.log_file.info(f" Error arose when assigning data in file: {chrom.sample_path} due to: {e}")
         return all_peaks
 
     def assign_single_chrom_data(self, chrom) -> pd.DataFrame:
@@ -324,21 +326,27 @@ class BatchProcessor:
         allowed_reagents = []
         for log in self.run_log:
             if log["file"] == chrom_sample_name:
-                allowed_reagents = log['run_conditions']["reagents"]
+                self.log_file.info(f"Reading logfile entry {log} for sample: {chrom_sample_name}")
+                allowed_reagents = log['reagents']
+                allowed_reagents.append("product")
+                allowed_reagents.append("istd")
 
         # Compare the elution_time of the chrom_df to the calibration data elution_time and assign
-        tolerance = 0.1
+        tolerance = 0.05
         chrom_df["file"] = ''
         chrom_df['compound'] = ''
         chrom_df['calibration'] = ''
         chrom_df['concentration'] = ''
-        for i, entry in enumerate(chrom_df["elution_time"]):
+        for i, measured_time in enumerate(chrom_df["elution_time"]):
             chrom_df.loc[i, "file"] = chrom_sample_name
-            for j, time in enumerate(self.calibration_data_df["elution_time"]):
-                min_t = entry - tolerance
-                max_t = entry + tolerance
-                if min_t <= time <= max_t and self.calibration_data_df["compound"][j] in allowed_reagents:
-                    chrom_df.loc[i, "compound"] = self.calibration_data_df.loc[j, "compound"]
+            for j, calibrated_time in enumerate(self.calibration_data_df["elution_time"]):
+                self.log_file.info(f"ITERATION - measured_time:{measured_time}; calibrated_time{calibrated_time}")
+                min_t = float(calibrated_time) - tolerance
+                max_t = float(calibrated_time) + tolerance
+                if min_t <= float(measured_time) <= max_t and self.calibration_data_df["compound"][j] in allowed_reagents:
+                    cmpd = self.calibration_data_df["compound"][j]
+                    self.log_file.info(f"FOUND - {cmpd}")
+                    chrom_df.loc[i, "compound"] = cmpd
                     calib_conc = self.calibration_data_df["concentration"][j]
                     calib_int = self.calibration_data_df["integral"][j]
                     if calib_conc and calib_int:
@@ -418,4 +426,5 @@ class BatchProcessor:
 
 if __name__ == "__main__":
     processor = BatchProcessor()
-    processor.main_calibrate()
+    # processor.main_calibrate()
+    processor.main_process()
