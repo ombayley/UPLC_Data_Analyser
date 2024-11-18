@@ -1,0 +1,127 @@
+2024-11-18 09:01:06 Loading Settings
+2024-11-18 09:01:06 loaded analysis settings from json
+2024-11-18 09:01:06 Updating file lists
+2024-11-18 09:01:06 Searching: \\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\Calibration
+2024-11-18 09:01:06 Identified samples: ['\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_031_65.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_032_67.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_033_69.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_034_71.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_035_73.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_036_75.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_037_77.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_038_79.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_039_81.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_040_83.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_041_86.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_042_88.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_043_90.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_044_92.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_045_94.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_046_96.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_047_98.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_048_100.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_049_102.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_050_104.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_051_107.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_052_109.dx', '\\\\fnwi-s0.science.uva.nl\\hims-nrg-robochem\\lcms_data\\FGT\\Calibration\\Sample_053_111.dx']
+2024-11-18 09:01:06 Loading Chromatograms
+2024-11-18 09:02:07 Loaded: 23 chromatograms
+2024-11-18 09:02:07 Processing Spectra
+2024-11-18 09:02:07 settings object created from analysis json
+2024-11-18 09:02:33 Processed: 23 chromatograms
+2024-11-18 09:02:33 Processing Complete
+2024-11-18 09:02:33 Creating Calibration df
+2024-11-18 09:02:33 Chrom DataFrame: Empty DataFrame
+Columns: []
+Index: []
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_032_67.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_033_69.dx           ...      1.000000               
+1  Sample_033_69.dx           ...      0.543055               
+
+[2 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_034_71.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame: Empty DataFrame
+Columns: []
+Index: []
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_036_75.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame: Empty DataFrame
+Columns: []
+Index: []
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_038_79.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_039_81.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_040_83.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_041_86.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_042_88.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_043_90.dx           ...       0.46976               
+1  Sample_043_90.dx           ...       1.00000               
+
+[2 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_044_92.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_045_94.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                file compound  ...  rel_integral  concentration
+0  Sample_046_96.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame: Empty DataFrame
+Columns: []
+Index: []
+2024-11-18 09:02:33 Chrom DataFrame:                 file compound  ...  rel_integral  concentration
+0  Sample_048_100.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                 file compound  ...  rel_integral  concentration
+0  Sample_049_102.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame: Empty DataFrame
+Columns: []
+Index: []
+2024-11-18 09:02:33 Chrom DataFrame:                 file compound  ...  rel_integral  concentration
+0  Sample_051_107.dx           ...      0.257279               
+1  Sample_051_107.dx           ...      1.000000               
+
+[2 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                 file compound  ...  rel_integral  concentration
+0  Sample_052_109.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Chrom DataFrame:                 file compound  ...  rel_integral  concentration
+0  Sample_053_111.dx           ...           1.0               
+
+[1 rows x 6 columns]
+2024-11-18 09:02:33 Full DataFrame:                 file compound  ...  rel_integral  concentration
+0   Sample_032_67.dx           ...      1.000000               
+0   Sample_033_69.dx           ...      1.000000               
+1   Sample_033_69.dx           ...      0.543055               
+0   Sample_034_71.dx           ...      1.000000               
+0   Sample_036_75.dx           ...      1.000000               
+0   Sample_038_79.dx           ...      1.000000               
+0   Sample_039_81.dx           ...      1.000000               
+0   Sample_040_83.dx           ...      1.000000               
+0   Sample_041_86.dx           ...      1.000000               
+0   Sample_042_88.dx           ...      1.000000               
+0   Sample_043_90.dx           ...      0.469760               
+1   Sample_043_90.dx           ...      1.000000               
+0   Sample_044_92.dx           ...      1.000000               
+0   Sample_045_94.dx           ...      1.000000               
+0   Sample_046_96.dx           ...      1.000000               
+0  Sample_048_100.dx           ...      1.000000               
+0  Sample_049_102.dx           ...      1.000000               
+0  Sample_051_107.dx           ...      0.257279               
+1  Sample_051_107.dx           ...      1.000000               
+0  Sample_052_109.dx           ...      1.000000               
+0  Sample_053_111.dx           ...      1.000000               
+
+[21 rows x 6 columns]
+2024-11-18 09:02:33 Saving df
