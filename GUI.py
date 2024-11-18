@@ -221,7 +221,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
                 figname = chrom_name + ".png"
                 fig.savefig(os.path.join(self.search_path, figname), dpi=600, bbox_inches="tight")
             except Exception as e:
-                print(f"failed to run sample: {file} due to: {e}")
+                print(f"An error occurred while processing file: {file}. :{e}")
 
         # save results
         if not all_peaks.empty:
@@ -251,13 +251,21 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         """Updates the list of files in the specified directory."""
         if os.path.exists(self.search_path):
             self.clear_frame(self.file_frame)
-            self.filtered_file_list = []
-            filter = self._file_filter_entry.get()
+            filtered_file_list = []
+            file_filter = self._file_filter_entry.get()
+
             for file in os.listdir(self.search_path):
                 if file.endswith(self.file_types):
-                    if filter and filter not in file:
+                    if file_filter and file_filter not in file:
                         continue
-                    self._add_file_selct_in_files_frame(file)
+                    filtered_file_list.append(file)
+
+            # Sort files alphabetically
+            filtered_file_list.sort()
+
+            # Add sorted files to the UI
+            for file in filtered_file_list:
+                self._add_file_selct_in_files_frame(file)
 
     def _add_file_selct_in_files_frame(self, file):
         """Adds a button for a file in the file list."""

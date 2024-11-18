@@ -3,18 +3,31 @@
         "baseline_model": "flatfit",
         "baseline_smoothness": 1.0,
         "baseline_smooth_filter": false,
+<<<<<<< HEAD
         "min_rel_prominence": 0.02,
         "min_prominence": 1000.0,
         "border_max_peak_cutoff": 0.95,
         "split_threshold": 0.95,
         "explained_threshold": 0.99,
+=======
+        "min_rel_prominence": 0.01,
+        "min_prominence": 10000000.0,
+        "border_max_peak_cutoff": 0.99,
+        "split_threshold": 100.0,
+        "explained_threshold": 0.999,
+>>>>>>> 6444f9ec107df872481e6364843ebe031c2c31b6
         "expand_peak_boarders": true,
         "peak_model": "Bemg",
         "max_peak_comps": 1,
         "max_peak_distance": 1.0,
         "min_spectrum_correl": 0.99,
+<<<<<<< HEAD
         "min_elution_time": 0.8,
         "max_elution_time": 7.0,
+=======
+        "min_elution_time": 1.5,
+        "max_elution_time": 5.0,
+>>>>>>> 6444f9ec107df872481e6364843ebe031c2c31b6
         "peak_maxima_identification": "max",
         "min_wavelength": 240.0,
         "max_wavelength": 280.0,
