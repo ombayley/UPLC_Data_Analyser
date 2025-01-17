@@ -40,7 +40,7 @@ def load_data2d(path: str, format: Literal['auto', 'empower', 'chemstation', 'la
             data = parse_labsolutions(path)
         else:
             raise Exception(
-                "Unknown file format in load_data2D(), consider specifying the format instead of using `auto`")
+                f"Unknown file format in load_data2D(), consider specifying the format instead of using `auto`: {path}")
 
     elif format == 'openlabcds':
         data = parse_openlabcds(path)
@@ -51,7 +51,10 @@ def load_data2d(path: str, format: Literal['auto', 'empower', 'chemstation', 'la
     elif format == 'labsolutions':
         data = parse_labsolutions(path)
     else:
-        raise Exception("Unknown file format in load_data2D()")
+        raise Exception(f"Unknown file format in load_data2D(): {path}")
+
+    if data.data is None:
+        raise Exception(f"No data found in load_data2D(): {path}")
 
     assert data.data.shape[0] == data.wavelength.shape[0], 'Parsing raw data yields inconsistent shapes - wavelength'
     assert data.data.shape[1] == data.time.shape[0], 'Parsing raw data yields inconsistent shapes - time'

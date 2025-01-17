@@ -191,34 +191,39 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         # process each individual file
         all_peaks = pd.DataFrame()
         for file in self.filtered_file_list:
-            chrom_name = os.path.basename(file).split('.')[0]
-            chrom = self.get_chrom_data(file)
-            analyser = Analyser()
-            processed_chrom = analyser.process_chrom(chrom)
-            peaks = self.get_chrom_df(processed_chrom)
+            try:
+                chrom_name = os.path.basename(file).split('.')[0]
+                chrom = self.get_chrom_data(file)
+                analyser = Analyser()
+                processed_chrom = analyser.process_chrom(chrom)
+                peaks = self.get_chrom_df(processed_chrom)
 
-            # Add file column, since data comes from multiple files.
-            peaks.insert(0, "File", chrom_name)
-            # Add compound conc. and id based on calibration curve
-            peaks["Compound"] = ""
-            peaks["Concentration"] = 0.0
-            peaks["delta_t"] = 0.0
-            for name, calibration in self.analysis_settings["calibration_settings"].items():
-                peaks["delta_t"] = abs(peaks["Elution Time"] - calibration["Elution Time"])
-                # take best matching r.t. and check if it is close enough.
-                # (very rough approach)
-                best_match_id = peaks["delta_t"].idxmin()
-                if peaks.loc[best_match_id, "delta_t"] <= calibration["max_delta_t"]:
-                    peaks.loc[best_match_id, "Compound"] = name
-                    peaks.loc[best_match_id, "Concentration"] = (peaks.loc[best_match_id, "Integral"] - calibration["linreg_0"]) / calibration["linreg_1"]
-            peaks.drop("delta_t", axis=1, inplace=True)
-            all_peaks = pd.concat([all_peaks, peaks])
+                # Add file column, since data comes from multiple files.
+                peaks.insert(0, "File", chrom_name)
+                # Add compound conc. and id based on calibration curve
+                peaks["Compound"] = ""
+                peaks["Concentration"] = 0.0
+                peaks["delta_t"] = 0.0
+                for name, calibration in self.analysis_settings["calibration_settings"].items():
+                    peaks["delta_t"] = abs(peaks["Elution Time"] - calibration["Elution Time"])
+                    # take best matching r.t. and check if it is close enough.
+                    # (very rough approach)
+                    best_match_id = peaks["delta_t"].idxmin()
+                    if peaks.loc[best_match_id, "delta_t"] <= calibration["max_delta_t"]:
+                        peaks.loc[best_match_id, "Compound"] = name
+                        peaks.loc[best_match_id, "Concentration"] = (peaks.loc[best_match_id, "Integral"] - calibration["linreg_0"]) / calibration["linreg_1"]
+                peaks.drop("delta_t", axis=1, inplace=True)
+                all_peaks = pd.concat([all_peaks, peaks])
 
-            ax = processed_chrom.plot(color="black")
-            fig = ax.get_figure()
-            self._customize_plot(ax, fig, chrom_name)
-            figname = chrom_name + ".png"
-            fig.savefig(os.path.join(self.search_path, figname), dpi=600, bbox_inches="tight")
+                ax = processed_chrom.plot(color="black")
+                fig = ax.get_figure()
+                self._customize_plot(ax, fig, chrom_name)
+                figname = chrom_name + ".png"
+                fig.savefig(os.path.join(self.search_path, figname), dpi=600, bbox_inches="tight")
+            except Exception as error:
+                # note: should be more specific in catching exception.
+                print(f"Encountered issue when processing '{file}':")
+                print(error)
 
         # save results
         if not all_peaks.empty:
