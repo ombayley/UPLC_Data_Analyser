@@ -120,7 +120,7 @@ class Analyser:
     # -----Analysis Methods END-----
     # -----Basic Task Methods START-----
     def get_chrom(self, sample_filepath):
-        bkg_filepath = None #self.get_bkg_filepath(sample_filepath)
+        bkg_filepath = self.get_bkg_filepath(sample_filepath)
         if bkg_filepath:
             smpl_chromatogram = Chromatogram(sample=sample_filepath, blank=bkg_filepath, name='sample')
         else:

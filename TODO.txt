@@ -1,0 +1,7 @@
+#FIX MATRIX RANK LOSS ERROR -> should keep going?
+    C:\Users\nrg_lcms\Documents\GitHub\UPLC_Data_Analyser\ct_components\mocca2\baseline\flatfit.py:61: RuntimeWarning: invalid value encountered in divide
+  slope /= np.sum(slope)
+C:\Users\nrg_lcms\Documents\GitHub\UPLC_Data_Analyser\ct_components\mocca2\baseline\flatfit.py:63: RuntimeWarning: invalid value encountered in divide
+  curvature /= np.sum(curvature)
+C:\Users\nrg_lcms\anaconda3\envs\UPLCDataAnalyser_env\Lib\site-packages\scipy\sparse\linalg\_dsolve\linsolve.py:276: MatrixRankWarning: Matrix is exactly singular
+  warn("Matrix is exactly singular", MatrixRankWarning)

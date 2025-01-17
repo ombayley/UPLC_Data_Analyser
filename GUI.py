@@ -264,6 +264,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             filtered_file_list.sort()
 
             # Add sorted files to the UI
+            self.filtered_file_list = []
             for file in filtered_file_list:
                 self._add_file_selct_in_files_frame(file)
 
