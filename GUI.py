@@ -175,66 +175,93 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
     def batch_process(self):
         """Process all files in the active directory (using the filter)."""
         # find specific settings and optional calibration curve for files.
-        settings_path = os.path.join(self.search_path, "analysis_settings.json")
-        if os.path.isfile(settings_path):
-            print("Found file-specific settings: " + settings_path)
-            self.settings_file_path = settings_path
-            self.analysis_settings = self.load_settings()
-        if "calibration_settings" not in self.analysis_settings.keys():
-            self.analysis_settings["calibration_settings"] = {}
+        settings_prefix = "analysis_settings"
+        settings_filenames = [filename for filename in os.listdir(self.search_path) if filename.startswith(settings_prefix)]
 
-        # Set light mode for exporting plots
-        old_appearance_mode = self.appearance_mode
-        self.appearance_mode = "light"
-        self.set_plot_colours()
+        if len(settings_filenames) > 0:
+            print("Found file-specific settings: " + str(settings_filenames))
+        else:
+            settings_filenames = [None]
 
-        # process each individual file
-        all_peaks = pd.DataFrame()
-        for file in self.filtered_file_list:
-            try:
-                chrom_name = os.path.basename(file).split('.')[0]
-                chrom = self.get_chrom_data(file)
-                analyser = Analyser()
-                processed_chrom = analyser.process_chrom(chrom)
-                peaks = self.get_chrom_df(processed_chrom)
+        original_settings_path = self.settings_file_path
+        all_compounds = None
+        for settings_filename in settings_filenames:
+            if settings_filename is not None:
+                self.settings_file_path = os.path.join(self.search_path, settings_filename)
+                self.analysis_settings = self.load_settings()
+            if "calibration_settings" not in self.analysis_settings.keys():
+                self.analysis_settings["calibration_settings"] = {}
 
-                # Add file column, since data comes from multiple files.
-                peaks.insert(0, "File", chrom_name)
-                # Add compound conc. and id based on calibration curve
-                peaks["Compound"] = ""
-                peaks["Concentration"] = 0.0
-                peaks["delta_t"] = 0.0
-                for name, calibration in self.analysis_settings["calibration_settings"].items():
-                    peaks["delta_t"] = abs(peaks["Elution Time"] - calibration["Elution Time"])
-                    # take best matching r.t. and check if it is close enough.
-                    # (very rough approach)
-                    best_match_id = peaks["delta_t"].idxmin()
-                    if peaks.loc[best_match_id, "delta_t"] <= calibration["max_delta_t"]:
-                        peaks.loc[best_match_id, "Compound"] = name
-                        peaks.loc[best_match_id, "Concentration"] = (peaks.loc[best_match_id, "Integral"] - calibration["linreg_0"]) / calibration["linreg_1"]
-                peaks.drop("delta_t", axis=1, inplace=True)
-                all_peaks = pd.concat([all_peaks, peaks])
+            # Set light mode for exporting plots
+            old_appearance_mode = self.appearance_mode
+            self.appearance_mode = "light"
+            self.set_plot_colours()
 
-                ax = processed_chrom.plot(color="black")
-                fig = ax.get_figure()
-                self._customize_plot(ax, fig, chrom_name)
-                figname = chrom_name + ".png"
-                fig.savefig(os.path.join(self.search_path, figname), dpi=600, bbox_inches="tight")
-            except Exception as e:
-                print(f"An error occurred while processing file: {file}. :{e}")
+            # process each individual file
+            all_peaks = pd.DataFrame()
+            for file in self.filtered_file_list:
+                try:
+                    chrom_name = os.path.basename(file).split('.')[0]
+                    chrom = self.get_chrom_data(file)
+                    analyser = Analyser(self.analysis_settings)
+                    processed_chrom = analyser.process_chrom(chrom)
+                    peaks = self.get_chrom_df(processed_chrom)
 
-        # save results
-        if not all_peaks.empty:
-            out_file = os.path.join(self.search_path, "compounds.csv")
-            all_peaks.to_csv(out_file)
-            print(f"Saved results in '{out_file}'.")
+                    # Add file column, since data comes from multiple files.
+                    peaks.insert(0, "File", chrom_name)
+                    # Add compound conc. and id based on calibration curve
+                    peaks["Compound"] = ""
+                    peaks["Concentration"] = 0.0
+                    peaks["delta_t"] = 0.0
+                    for name, calibration in self.analysis_settings["calibration_settings"].items():
+                        peaks["delta_t"] = abs(peaks["Elution Time"] - calibration["Elution Time"])
+                        # take best matching r.t. and check if it is close enough.
+                        # (very rough approach)
+                        best_match_id = peaks["delta_t"].idxmin()
+                        if peaks.loc[best_match_id, "delta_t"] <= calibration["max_delta_t"]:
+                            peaks.loc[best_match_id, "Compound"] = name
+                            peaks.loc[best_match_id, "Concentration"] = peaks.loc[best_match_id, "Integral"]*calibration["linreg_1"] + calibration["linreg_0"]
+                    peaks.drop("delta_t", axis=1, inplace=True)
+                    all_peaks = pd.concat([all_peaks, peaks])
 
-        # Restore dark/light mode
-        self.appearance_mode = old_appearance_mode
-        self.set_plot_colours()
+                    ax = processed_chrom.plot(color="black")
+                    fig = ax.get_figure()
+                    self._customize_plot(ax, fig, chrom_name)
+                    suffix = settings_filename.removeprefix(settings_prefix)
+                    figname = chrom_name + str(suffix) + ".png"
+                    fig.savefig(os.path.join(self.search_path, figname), dpi=600, bbox_inches="tight")
+                except Exception as error:
+                    # note: should be more specific in catching exception.
+                    print(f"Encountered issue when processing '{file}':")
+                    print(error)
 
-        # show results
-        self._setup_data_table(all_peaks)
+            # save results
+            if not all_peaks.empty:
+                all_peaks["Processing"] = settings_filename
+                suffix = settings_filename.removeprefix(settings_prefix)
+                out_file = os.path.join(self.search_path, f"peaks{suffix}.csv")
+                all_peaks.to_csv(out_file)
+                print(f"Saved peaks in '{out_file}'.")
+                all_peaks = all_peaks[all_peaks["Compound"] != ""]
+                if all_compounds is None:
+                    all_compounds = all_peaks
+                else:
+                    all_compounds = pd.concat([all_compounds, all_peaks], axis=0)
+
+            out_file = os.path.join(self.search_path, f"compounds.csv")
+            all_compounds.to_csv(out_file)
+            print(f"Saved compounds in '{out_file}'.")
+
+            # Restore dark/light mode
+            self.appearance_mode = old_appearance_mode
+            self.set_plot_colours()
+
+            # show results
+            self._setup_data_table(all_peaks)
+
+
+        self.settings_file_path = original_settings_path
+        self.analysis_settings = self.load_settings()
 
     @staticmethod
     def _add_scroll_list(master):

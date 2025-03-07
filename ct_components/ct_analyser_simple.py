@@ -19,9 +19,9 @@ from ct_components.mocca2 import ProcessingSettings, Chromatogram
 
 
 class Analyser:
-    def __init__(self):
+    def __init__(self, analysis_settings = None):
 
-        self.analysis_json_data = self.load_analysis_json()
+        self.analysis_json_data = self.load_analysis_json() if analysis_settings is None else analysis_settings
         self.settings_obj = self.get_settings_obj()
         self.file_tags = self.analysis_json_data["file_tags"]
         self.fast_bkg = False

@@ -67,7 +67,7 @@ class ProcessingSettings:
         """Creates a ProcessingSettings object from a dictionary"""
         assert data["__classname__"] == "ProcessingSettings"
 
-        data.pop("__classname__")
+        # data.pop("__classname__")
         settings = ProcessingSettings(
             baseline_model=str(data["baseline_model"]),
             baseline_smoothness=float(data["baseline_smoothness"]),
