@@ -10,6 +10,7 @@ import json
 import copy
 
 import pandas as pd
+import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 import tkinter as tk
@@ -49,7 +50,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         self.minsize(1300, 700)
         self._setup_root_application_window()
         self._add_dir_search_bar_to_root()
-        self.sett_frame, self.file_frame = self._add_sett_and_files_to_root()
+        self.sett_frame, self.file_frame, self.spectra_tab = self._add_sett_and_files_to_root()
         self._update_file_list_in_files_frame()
         self.info_frame = self._setup_info_frame()
         self.plot_frame = self._setup_plot_frame()
@@ -98,6 +99,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         tabview.pack(side='right', fill='y')
         sett_tab = tabview.add("Settings")
         file_tab = tabview.add("Files")
+        spectra_tab = tabview.add("Spectra")
         tabview.set("Settings")
 
         self._add_filter_to_files_frame(file_tab)
@@ -109,7 +111,73 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         self._add_settings_buttons_to_sett_frame(sett_frame)
         self._add_settings_entries(sett_frame)
 
-        return sett_frame, file_frame
+        # Add a button to the spectra tab to extract and display the spectrum
+        show_spec_button = ctk.CTkButton(master=spectra_tab, text="Show Spectrum", command=self.show_spectrum)
+        show_spec_button.pack(side='top', pady=5)
+
+        return sett_frame, file_frame, spectra_tab
+
+    def get_spectrum_data(self, chrom, time, min_wl=None, max_wl=None):
+        """
+        Extract the spectrum for a specific time point from the chromatogram.
+        """
+        if time < chrom.time.min() or time > chrom.time.max():
+            raise ValueError(
+                f"Target time {time} is out of range. Available range: {chrom.time.min()} to {chrom.time.max()}"
+            )
+
+        min_wl = min_wl if min_wl is not None else chrom.wavelength.min()
+        max_wl = max_wl if max_wl is not None else chrom.wavelength.max()
+
+        wavelengths = np.array([wl for wl in chrom.wavelength if min_wl <= wl <= max_wl])
+
+        # Extract the specified wavelength range (this call may modify the chromatogram in place)
+        chrom.extract_wavelength(min_wavelength=min_wl, max_wavelength=max_wl, inplace=True)
+
+        time_idx, _ = chrom.closest_time(time)
+        absorbance = chrom.data[:, time_idx]
+
+        return pd.DataFrame({"wavelength": wavelengths, "absorbance": absorbance})
+
+    def show_spectrum(self):
+        """Extracts and displays the spectrum from the loaded chromatogram."""
+        # Ensure a chromatogram is loaded
+        if self.chrom is None:
+            messagebox.showwarning("No Data", "Please load a chromatogram first!")
+            return
+
+        try:
+            # Get the extraction time from the settings entry
+            spectrum_time = float(self.sett_entries["spectrum_time"].get())
+
+            # Extract the spectrum using the helper method
+            spec_df = self.get_spectrum_data(self.chrom, spectrum_time)
+
+            # Create a new Matplotlib figure for the spectrum
+            fig, ax = plt.subplots()
+            ax.plot(spec_df["wavelength"], spec_df["absorbance"])
+            ax.set_title(f"Extracted Spectrum at {spectrum_time} min", color=self.plot_label_colour, fontsize=11)
+            ax.set_xlabel("Wavelength", color=self.plot_label_colour, fontsize=9)
+            ax.set_ylabel("Absorbance", color=self.plot_label_colour, fontsize=9)
+
+            # Clear any existing canvas in the spectra tab if present
+            if hasattr(self, 'spectrum_canvas'):
+                self.spectrum_canvas.get_tk_widget().destroy()
+                self.spectrum_toolbar.destroy()
+
+            # Create and pack the new canvas in the spectra tab
+            self.spectrum_canvas = FigureCanvasTkAgg(fig, master=self.spectra_tab)
+            self.spectrum_canvas.draw()
+            self.spectrum_canvas.get_tk_widget().pack(fill="both", expand=True)
+
+            # Add a navigation toolbar if desired
+            self.spectrum_toolbar = NavigationToolbar2Tk(self.spectrum_canvas, self.spectra_tab)
+            self.spectrum_toolbar.update()
+            self.spectrum_toolbar.pack(side="bottom")
+
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
 
     def _add_filter_to_files_frame(self, file_tab):
         """Adds a file search filter."""
@@ -375,6 +443,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             {'name': 'Peak Width Cutoff:', 'key': 'border_max_peak_cutoff', 'min_val': 0, 'max_val': 1},
             {'name': 'Min R2 For Deconv.:', 'key': 'explained_threshold', 'min_val': 0, 'max_val': 1},
             {'name': 'Max Peak Distance:', 'key': 'max_peak_distance'},
+            {'name': 'Spectrum Extraction Time (min):', 'key': 'spectrum_time'}
         ]
 
         for entry in settings_entries:
@@ -442,6 +511,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
                 "max_wavelength": float(self.sett_entries["max_wavelength"].get()),
                 "min_rel_integral": float(self.sett_entries.get("min_rel_integral", "0.01")),
                 "relaxe_concs": self.sett_entries.get("relaxe_concs", "True") == 'True',
+                "spectrum_time": float(self.sett_entries["spectrum_time"].get()),
                 "__classname__": "ProcessingSettings"
             },
             "file_tags": {

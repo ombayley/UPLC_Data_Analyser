@@ -155,7 +155,7 @@ class Analyser:
         data_files = glob(dirpath + "/*" + data_file_type)
 
         if not data_files:
-            self.log_error(f"No background traces found in directory: {dirpath}")
+            self.log_info(f"No background traces found in directory: {dirpath}")
 
         ctime_sample = os.path.getctime(filepath)
         bkg_files_list = [file for file in data_files if bkg_tag in file.replace(" ", "_").lower()]
