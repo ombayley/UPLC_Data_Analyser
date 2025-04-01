@@ -20,6 +20,7 @@
         "max_wavelength": 300.0,
         "min_rel_integral": 0.01,
         "relaxe_concs": true,
+        "spectrum_time": 3.552,
         "__classname__": "ProcessingSettings"
     },
     "file_tags": {
