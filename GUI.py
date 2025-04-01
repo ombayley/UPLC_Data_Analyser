@@ -110,6 +110,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
         sett_frame = self._add_scroll_list(sett_tab)
         self._add_settings_buttons_to_sett_frame(sett_frame)
         self._add_settings_entries(sett_frame)
+        self._add_entry(master=spectra_tab, name='Spectrum Extraction Time (min):', key='spectrum_time')
 
         # Add a button to the spectra tab to extract and display the spectrum
         show_spec_button = ctk.CTkButton(master=spectra_tab, text="Show Spectrum", command=self.show_spectrum)
@@ -156,9 +157,19 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             # Create a new Matplotlib figure for the spectrum
             fig, ax = plt.subplots()
             ax.plot(spec_df["wavelength"], spec_df["absorbance"])
+
+            # Customize the plot with dark theme settings
             ax.set_title(f"Extracted Spectrum at {spectrum_time} min", color=self.plot_label_colour, fontsize=11)
             ax.set_xlabel("Wavelength", color=self.plot_label_colour, fontsize=9)
             ax.set_ylabel("Absorbance", color=self.plot_label_colour, fontsize=9)
+            ax.tick_params(axis='x', colors=self.plot_label_colour)
+            ax.tick_params(axis='y', colors=self.plot_label_colour)
+            fig.patch.set_facecolor(self.plot_facecolour)
+            ax.set_facecolor(self.plot_facecolour)
+            for spine in ax.spines.values():
+                spine.set_edgecolor(self.plot_label_colour)
+            sns.despine(fig=fig, ax=ax)
+            fig.subplots_adjust(left=0.06, right=0.98, top=0.95, bottom=0.09)
 
             # Clear any existing canvas in the spectra tab if present
             if hasattr(self, 'spectrum_canvas'):
@@ -443,7 +454,6 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
             {'name': 'Peak Width Cutoff:', 'key': 'border_max_peak_cutoff', 'min_val': 0, 'max_val': 1},
             {'name': 'Min R2 For Deconv.:', 'key': 'explained_threshold', 'min_val': 0, 'max_val': 1},
             {'name': 'Max Peak Distance:', 'key': 'max_peak_distance'},
-            {'name': 'Spectrum Extraction Time (min):', 'key': 'spectrum_time'}
         ]
 
         for entry in settings_entries:
@@ -514,11 +524,7 @@ class ChromatogramAnalyzerGUI(ctk.CTk):
                 "spectrum_time": float(self.sett_entries["spectrum_time"].get()),
                 "__classname__": "ProcessingSettings"
             },
-            "file_tags": {
-                "bkg_tag": self.sett_entries.get("bkg_tag", "gradient"),
-                "sample_tag": self.sett_entries.get("sample_tag", "sample"),
-                "data_file_type": self.sett_entries.get("data_file_type", ".dx")
-            }
+            "file_tags": self.analysis_settings["file_tags"],
         }
 
         with open(self.settings_file_path, 'w') as f:
