@@ -42,17 +42,17 @@ class BatchProcessor:
     def main_process(self):
         """Main procedure for running the batch processing and compound assignment"""
         # Set paths
-        results_dirpath: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\FGT_12_11_2024.rslt"
-        runlog_file_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\RunLog_16-43-48_12-11-2024.json"
-        calibration_csv_file_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\FGT_calibration.csv"
-        save_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT"
-        save_path: str = os.path.join(save_path, "run_summary.csv")
+        results_dirpath: str = r"C:\Users\mvanzel\Documents\Projects\1. Polymers - flow\Fumehood_data\SEC\Scale_up_PS_funct.rslt"
+        # runlog_file_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\RunLog_16-43-48_12-11-2024.json"
+        # calibration_csv_file_path: str = r"\\fnwi-s0.science.uva.nl\hims-nrg-robochem\lcms_data\FGT\FGT_calibration.csv"
+        save_dir: str = r"C:\Users\mvanzel\Documents\Projects\1. Polymers - flow\Fumehood_data\SEC"
+        # save_path: str = os.path.join(save_path, "run_summary.csv")
 
         # Update all the necessary clas vars
         self.update_analysis_settings()
         self.update_data_file_lists(results_dirpath)
-        self.update_runlong_dict(runlog_file_path)
-        self.update_calibraton_data_df(calibration_csv_file_path)
+        # self.update_runlong_dict(runlog_file_path)
+        # self.update_calibraton_data_df(calibration_csv_file_path)
 
         # Load Chroms
         self.log_file.info("Loading Chromatograms")
@@ -63,13 +63,67 @@ class BatchProcessor:
         self.process_all_chroms()
         self.log_file.info("Processing Complete")
 
-        # Assign
-        self.log_file.info("Assigning Data")
-        assigned_data_df = self.assign_all_chroms()
+        # # Assign
+        # self.log_file.info("Assigning Data")
+        # assigned_data_df = self.assign_all_chroms()
+
+        # Convert data back to csv
+        self.log_file.info("Converting data back to csv")
+        df_list = self.convert_data_back_to_df()
+        self.log_file.info("Data converted back to csv")
 
         # Save
         self.log_file.info("Saving data")
-        self.save_df_data(save_path, assigned_data_df)
+        # self.save_df_data(save_path, assigned_data_df)
+
+        for i, df in enumerate(df_list):
+            # use sample filename
+            chrom = self.processed_chrom_list[i]
+            sample_name = os.path.splitext(
+                os.path.basename(chrom.sample_path)
+            )[0]
+
+            save_file = os.path.join(
+                save_dir,
+                f"{sample_name}.csv"
+            )
+
+            df.to_csv(save_file, index=False)
+
+        self.log_file.info("Data saved")
+
+    def convert_data_back_to_df(self) -> List[pd.DataFrame]:
+        """
+        Convert processed chromatograms into a list of dataframes.
+
+        Each dataframe contains:
+        - time
+        - absorbance
+
+        Absorbance is the combined signal from the already
+        extracted wavelength range.
+        """
+
+        dataframe_list = []
+
+        for idx, chromatogram in enumerate(self.processed_chrom_list):
+            time = chromatogram.time
+            data = chromatogram.data
+
+            # data shape = (n_wavelengths, n_timepoints)
+            # collapse wavelength dimension
+            absorbance = data.mean(axis=0)
+            # alternatively:
+            # absorbance = data.sum(axis=0)
+
+            df = pd.DataFrame({
+                "time": time,
+                "absorbance": absorbance
+            })
+
+            dataframe_list.append(df)
+
+        return dataframe_list
 
     def main_calibrate(self):
         # Set paths
